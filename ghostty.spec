@@ -98,7 +98,7 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # pkg/cimgui:               MIT
 # pkg/breakpad:             MIT AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND Apache-2.0 AND MIT AND curl AND APSL-2.0 AND ClArtistic AND Unicode-3.0 AND LicenseRef-Fedora-Public-Domain AND (GPL-2.0-or-later WITH Autoconf-exception-generic)
 # pkg/wuffs:                Apache-2.0 AND MIT
-License:        MIT AND MIT-Modern-Variant AND Zlib AND curl AND MPL-2.0 AND HPND AND LicenseRef-Fedora-Public-Domain AND Unicode-DFS-2016 AND Unicode-3.0 AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND (FTL OR GPL-2.0-or-later) AND APSL-2.0 AND ClArtistic AND GPL-3.0-or-later AND (GPL-2.0-or-later WITH Autoconf-exception-generic)
+License:        MIT AND MIT-Modern-Variant AND Zlib AND curl AND MPL-2.0 AND HPND AND LicenseRef-Fedora-Public-Domain AND Unicode-DFS-2016 AND Unicode-3.0 AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND (FTL OR GPL-2.0-or-later) AND APSL-2.0 AND ClArtistic AND GPL-3.0-or-later AND (GPL-2.0-or-later WITH Autoconf-exception-generic) AND OFL-1.1
 
 URL:            https://ghostty.org/
 #Source0:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz
@@ -124,7 +124,7 @@ Source15:       https://github.com/KhronosGroup/SPIRV-Cross/archive/%{spirv_cros
 Source16:       https://github.com/rockorager/libvaxis/archive/%{libvaxis_commit1}/libvaxis-%{libvaxis_commit1}.tar.gz
 Source17:       https://github.com/rockorager/libvaxis/archive/%{libvaxis_commit2}/libvaxis-%{libvaxis_commit2}.tar.gz
 # sentry is only used for catching errors and not for uploading
-# https://github.com/ghostty-org/ghostty/pull/3934
+# PR to disable it https://github.com/ghostty-org/ghostty/pull/3934
 Source18:       https://github.com/getsentry/sentry-native/archive/refs/tags/%{sentry_version}/sentry-native-%{sentry_version}.tar.gz
 Source19:       https://github.com/KhronosGroup/glslang/archive/refs/tags/%{glslang_version}/glslang-%{glslang_version}.tar.gz
 Source20:       https://github.com/freetype/freetype/archive/refs/tags/VER-%{freetype_dash_version}.tar.gz#/freetype2-%{freetype_dash_version}.tar.gz
@@ -169,6 +169,31 @@ Provides:       bundled(zigimg) = %{zigimg_commit}
 Provides:       bundled(zg) = %{zg_version}
 Provides:       bundled(zig-objc) = %{zig_objc_commit}
 Provides:       bundled(zig-js) = %{zig_js_commit}
+
+# the fonts are included with ghostty and are embedded directly into the executable
+# https://github.com/ghostty-org/ghostty/blob/v1.0.0/src/font/embedded.zig
+# CodeNewRoman              OFL-1.1
+# GeistMono                 OFL-1.1
+# Inconsolata               OFL-1.1
+# JetBrainsMono             OFL-1.1
+# JuliaMono                 OFL-1.1
+# KawkabMono                OFL-1.1
+# Lilex                     OFL-1.1
+# MonaspaceNeon             OFL-1.1
+# NotoEmoji                 OFL-1.1
+# CozetteVector             MIT
+# NerdFont                  MIT AND OFL-1.1
+Provides:       bundled(font(JetBrainsMonoNerdFont)) = 2.3.0
+Provides:       bundled(font(JetBrainsMono)) = 2.3.0
+Provides:       bundled(font(NotoEmoji)) = 2.034
+Provides:       bundled(font(KawkabMono)) = 0.501
+Provides:       bundled(font(Lilex)) = 2.200
+Provides:       bundled(font(CodeNewRoman)) = 2.000
+Provides:       bundled(font(Inconsolata)) = 3.001
+Provides:       bundled(font(GeistMono)) = 1.2.0
+Provides:       bundled(font(JuliaMono)) = 0.055
+Provides:       bundled(font(CozetteVector)) = 1.22.2
+Provides:       bundled(font(MonaspaceNeon)) = 1.000
 
 ExclusiveArch:  %{zig_arches}
 
