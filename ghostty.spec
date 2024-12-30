@@ -190,6 +190,7 @@ BuildRequires:  pkgconfig(oniguruma)
 # app runtime
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  libX11-devel
 # docs
 BuildRequires:  pandoc
 # for signature verification
@@ -350,6 +351,9 @@ mkdir %{_zig_cache_dir}/p/1220fed0c74e1019b3ee29edae2051788b080cd96e90d56836eea8
 # Building GTK frontend
 %zig_build %{gtk_options}
 
+# print out the build config
+./zig_out/bin/ghostty +version
+
 %if %{with lib}
 # Building libghostty
 %zig_build %{lib_options}
@@ -359,6 +363,7 @@ mkdir %{_zig_cache_dir}/p/1220fed0c74e1019b3ee29edae2051788b080cd96e90d56836eea8
 mkdir -p %{buildroot}%{_datadir}
 
 %zig_install %{gtk_options}
+
 %if %{with lib}
 %zig_install %{lib_options}
 %endif
