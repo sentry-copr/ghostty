@@ -62,6 +62,9 @@
     -Dapp-runtime=none \
 }
 
+# Signing key from https://github.com/ghostty-org/ghostty/blob/main/PACKAGING.md
+%global public_key RWQlAjJC23149WL2sEpT/l0QKy7hMIFhYdQOFy0Z7z7PbneUgvlsnYcV
+
 # libghostty is considered unstable so don't ship it yet
 # BUG: zig fails to assign a build-id to shared objects
 # https://github.com/ziglang/zig/pull/22357
@@ -97,8 +100,12 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # pkg/wuffs:                Apache-2.0 AND MIT
 License:        MIT AND MIT-Modern-Variant AND Zlib AND curl AND MPL-2.0 AND HPND AND LicenseRef-Fedora-Public-Domain AND Unicode-DFS-2016 AND Unicode-3.0 AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND (FTL OR GPL-2.0-or-later) AND APSL-2.0 AND ClArtistic AND GPL-3.0-or-later AND (GPL-2.0-or-later WITH Autoconf-exception-generic)
 
-URL:            https://github.com/ghostty-org/ghostty
-Source0:        %{url}/archive/refs/tags/v%{version}/%{name}-%{version}.tar.gz
+URL:            https://ghostty.org/
+#Source0:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz
+#Source1:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz.minisig
+# filename is "ghostty-source" for 1.0.0
+Source0:        https://release.files.ghostty.org/%{version}/ghostty-source.tar.gz
+Source1:        https://release.files.ghostty.org/%{version}/ghostty-source.tar.gz.minisig
 
 # Needed for installation to work properly with DESTDIR
 # https://github.com/ghostty-org/ghostty/commit/2114e0a613a2e786f82430804e9d2ad0d05a6a45
@@ -184,6 +191,8 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 # docs
 BuildRequires:  pandoc
+# for signature verification
+BuildRequires:  minisign
 
 Requires:       %{name}-terminfo = %{version}-%{release}
 Requires:       %{name}-shell-integration = %{version}-%{release}
@@ -297,7 +306,9 @@ BuildArch:      noarch
 Documentation for %{name}
 
 %prep
-%setup -q %{source_setup}
+/usr/bin/minisign -V -m %{SOURCE0} -x %{SOURCE1} -P %{public_key}
+
+%setup -q -c ghostty-source %{source_setup}
 %patch 0 -p1
 %patch 1 -p1
 

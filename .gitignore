@@ -3,6 +3,7 @@
 *.src.rpm
 *.log
 
+review*
 results*
 *build
 noarch
