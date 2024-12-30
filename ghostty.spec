@@ -433,6 +433,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
-* Sun Dec 29 2024 Jan200101 <sentrycraft123@gmail.com> - 1.0.0-1
-- initial package
+* Mon Dec 30 2024 Jan200101 <sentrycraft123@gmail.com> - 1.0.0-1
+- initial release
 
