@@ -310,7 +310,7 @@ Documentation for %{name}
 %prep
 /usr/bin/minisign -V -m %{SOURCE0} -x %{SOURCE1} -P %{public_key}
 
-%setup -q -c ghostty-source %{source_setup}
+%setup -q -n ghostty-source %{source_setup}
 %patch 0 -p1
 %patch 1 -p1
 
