@@ -173,6 +173,7 @@ Provides:       bundled(zig-js) = %{zig_js_commit}
 ExclusiveArch:  %{zig_arches}
 
 BuildRequires:  gcc
+BuildRequires:  desktop-file-utils
 BuildRequires:  (zig >= 0.13 with zig < 0.14)
 BuildRequires:  zig-rpm-macros
 BuildRequires:  pkg-config
@@ -370,6 +371,8 @@ mkdir -p %{buildroot}%{_datadir}
 
 %check
 %zig_test
+
+desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty.desktop
 
 %files
 %license LICENSE
