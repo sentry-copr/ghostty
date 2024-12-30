@@ -352,7 +352,7 @@ mkdir %{_zig_cache_dir}/p/1220fed0c74e1019b3ee29edae2051788b080cd96e90d56836eea8
 %zig_build %{gtk_options}
 
 # print out the build config
-./zig_out/bin/ghostty +version
+./zig-out/bin/ghostty +version
 
 %if %{with lib}
 # Building libghostty
