@@ -1,0 +1,9 @@
+*.tar.*
+*.patch
+*.src.rpm
+*.log
+
+results*
+*build
+noarch
+x86_64
