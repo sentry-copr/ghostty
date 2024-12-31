@@ -42,7 +42,7 @@
 %global _zig_release_mode fast
 
 %global build_options %{shrink: \
-    -fsys=glslang \
+    -fno-sys=glslang \
     -fsys=simdutf \
     -Dflatpak=false \
     -Dfont-backend=fontconfig_freetype \
@@ -117,6 +117,7 @@ Patch0:         0001-Fix-DESTDIR-handling-for-terminfo-installation.patch
 Patch1:         https://github.com/ghostty-org/ghostty/pull/3945.patch#/ghostty-3945.patch
 
 Source10:       https://deps.files.ghostty.org/fontconfig-%{fontconfig_version}.tar.gz
+# unbundling in process https://github.com/ghostty-org/ghostty/pull/4205
 Source11:       https://github.com/harfbuzz/harfbuzz/archive/refs/tags/%{harfbuzz_version}/harfbuzz-%{harfbuzz_version}.tar.gz
 Source12:       https://github.com/nemtrif/utfcpp/archive/refs/tags/v%{utfcpp_version}/utfcpp-%{utfcpp_version}.tar.gz
 Source13:       https://github.com/mbadolato/iTerm2-Color-Schemes/archive/%{iterm2_color_commit}/iTerm2-Color-Schemes-%{iterm2_color_commit}.tar.gz
@@ -171,6 +172,7 @@ Provides:       bundled(zigimg) = %{zigimg_commit}
 Provides:       bundled(zg) = %{zg_version}
 Provides:       bundled(zig-objc) = %{zig_objc_commit}
 Provides:       bundled(zig-js) = %{zig_js_commit}
+Provides:       bundled(simdutf) = 5.2.8
 
 # the fonts are included with ghostty and are embedded directly into the executable
 # https://github.com/ghostty-org/ghostty/blob/v1.0.0/src/font/embedded.zig
@@ -206,7 +208,8 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  (zig >= 0.13 with zig < 0.14)
 BuildRequires:  zig-rpm-macros
 BuildRequires:  pkg-config
-BuildRequires:  pkgconfig(glslang)
+# glslang in the fedora repos is too new
+#BuildRequires:  pkgconfig(glslang)
 BuildRequires:  pkgconfig(simdutf)
 
 # font backend
