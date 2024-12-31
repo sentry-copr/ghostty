@@ -1,8 +1,7 @@
-# there are some dependencies that are only used as fallbacks if a system version
-# could not be found, however they will still be compiled even if they end up unused.
-# Those unused dependencies will have a comment denoting this,
-# pleasy verify if any unused dependencies can be dropped in future versions
-# 
+# ghostty ships some submodules that wrap around existing libraries to provide a nicer experience within zig
+# those submodules rely on headers provided by vendored versions of their respective library
+# they will never be compiled or included in the final binary with the exception of glslang,and spirv-cross
+#
 # Zig only dependencies are vendored all other dependencies will be resolved from the system
 # in future releases.
 
