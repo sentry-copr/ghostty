@@ -42,6 +42,8 @@
 %global _zig_release_mode fast
 
 %global build_options %{shrink: \
+    -fsys=glslang \
+    -fsys=simdutf \
     -Dflatpak=false \
     -Dfont-backend=fontconfig_freetype \
     -Drenderer=opengl \
@@ -184,13 +186,15 @@ Provides:       bundled(zig-js) = %{zig_js_commit}
 # CozetteVector             MIT
 # NerdFont                  MIT AND OFL-1.1
 Provides:       bundled(font(JetBrainsMonoNerdFont)) = 2.3.0
-Provides:       bundled(font(JetBrainsMono)) = 2.3.0
+# the rest are used for test cases and NOT included in the final executable
+# see comment in 'src/font/embedded.zig'
 Provides:       bundled(font(NotoEmoji)) = 2.034
 Provides:       bundled(font(KawkabMono)) = 0.501
 Provides:       bundled(font(Lilex)) = 2.200
 Provides:       bundled(font(CodeNewRoman)) = 2.000
 Provides:       bundled(font(Inconsolata)) = 3.001
 Provides:       bundled(font(GeistMono)) = 1.2.0
+Provides:       bundled(font(JetBrainsMono)) = 2.3.0
 Provides:       bundled(font(JuliaMono)) = 0.055
 Provides:       bundled(font(CozetteVector)) = 1.22.2
 Provides:       bundled(font(MonaspaceNeon)) = 1.000
