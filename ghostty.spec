@@ -11,7 +11,7 @@
 # harfbuzz is unused
 %global harfbuzz_version 8.4.0
 %global utfcpp_version 4.0.5
-%global iterm2_color_commit d6c42066b3045292e0b1154ad84ff22d6863ebf7
+%global iterm2_color_commit e030599a6a6e19fcd1ea047c7714021170129d56
 %global z2d_commit 4638bb02a9dc41cc2fb811f092811f6a951c752a
 %global spirv_cross_commit 476f384eb7d9e48613c45179e502a15ab95b6b49
 %global libvaxis_commit1 6d729a2dc3b934818dffe06d2ba3ce02841ed74b
@@ -73,7 +73,7 @@
 %bcond lib 0
 
 Name:           ghostty
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
@@ -103,18 +103,12 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 License:        MIT AND MIT-Modern-Variant AND Zlib AND curl AND MPL-2.0 AND HPND AND LicenseRef-Fedora-Public-Domain AND Unicode-DFS-2016 AND Unicode-3.0 AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND (FTL OR GPL-2.0-or-later) AND APSL-2.0 AND ClArtistic AND GPL-3.0-or-later AND (GPL-2.0-or-later WITH Autoconf-exception-generic) AND OFL-1.1
 
 URL:            https://ghostty.org/
-#Source0:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz
-#Source1:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz.minisig
-# filename is "ghostty-source" for 1.0.0
-Source0:        https://release.files.ghostty.org/%{version}/ghostty-source.tar.gz
-Source1:        https://release.files.ghostty.org/%{version}/ghostty-source.tar.gz.minisig
+Source0:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz
+Source1:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz.minisig
 
-# Needed for installation to work properly with DESTDIR
-# https://github.com/ghostty-org/ghostty/commit/2114e0a613a2e786f82430804e9d2ad0d05a6a45
-Patch0:         0001-Fix-DESTDIR-handling-for-terminfo-installation.patch
 # Release builds get automatically stripped, added an option to disable it
 # https://github.com/ghostty-org/ghostty/pull/3945
-Patch1:         https://github.com/ghostty-org/ghostty/pull/3945.patch#/ghostty-3945.patch
+Patch1:         0001-add-option-to-strip-build-regardless-of-optimization.patch
 
 Source10:       https://deps.files.ghostty.org/fontconfig-%{fontconfig_version}.tar.gz
 # unbundling in process https://github.com/ghostty-org/ghostty/pull/4205
@@ -343,8 +337,7 @@ Documentation for %{name}
 %prep
 /usr/bin/minisign -V -m %{SOURCE0} -x %{SOURCE1} -P %{public_key}
 
-%setup -q -n ghostty-source %{source_setup}
-%patch 0 -p1
+%setup -q %{source_setup}
 %patch 1 -p1
 
 # Put all packages in the cache
@@ -465,6 +458,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Tue Dec 31 2024 Jan200101 <sentrycraft123@gmail.com> - 1.0.1-1
+- update to 1.0.1
+
 * Mon Dec 30 2024 Jan200101 <sentrycraft123@gmail.com> - 1.0.0-1
 - initial release
 

@@ -1,0 +1,63 @@
+From 3268826378796bc17e2f12e95471f7c196053d5f Mon Sep 17 00:00:00 2001
+From: Jan200101 <sentrycraft123@gmail.com>
+Date: Sun, 29 Dec 2024 22:06:30 +0100
+Subject: [PATCH] add option to strip build regardless of optimization
+
+Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
+---
+ build.zig | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/build.zig b/build.zig
+index 3ba8b6b6..59d4105d 100644
+--- a/build.zig
++++ b/build.zig
+@@ -158,6 +158,16 @@ pub fn build(b: *std.Build) !void {
+         "Build a Position Independent Executable. Default true for system packages.",
+     ) orelse system_package;
+ 
++    const strip = b.option(
++        bool,
++        "strip",
++        "Strip the final executable. Default true for fast and small releases",
++    ) orelse switch (optimize) {
++        .Debug => false,
++        .ReleaseSafe => false,
++        .ReleaseFast, .ReleaseSmall => true,
++    };
++
+     const conformance = b.option(
+         []const u8,
+         "conformance",
+@@ -342,11 +352,7 @@ pub fn build(b: *std.Build) !void {
+         .root_source_file = b.path("src/main.zig"),
+         .target = target,
+         .optimize = optimize,
+-        .strip = switch (optimize) {
+-            .Debug => false,
+-            .ReleaseSafe => false,
+-            .ReleaseFast, .ReleaseSmall => true,
+-        },
++        .strip = strip,
+     }) else null;
+ 
+     // Exe
+@@ -685,6 +691,7 @@ pub fn build(b: *std.Build) !void {
+                 .root_source_file = b.path("src/main_c.zig"),
+                 .optimize = optimize,
+                 .target = target,
++                .strip = strip,
+             });
+             _ = try addDeps(b, lib, config);
+ 
+@@ -702,6 +709,7 @@ pub fn build(b: *std.Build) !void {
+                 .root_source_file = b.path("src/main_c.zig"),
+                 .optimize = optimize,
+                 .target = target,
++                .strip = strip,
+             });
+             _ = try addDeps(b, lib, config);
+ 
+-- 
+2.47.1
+
