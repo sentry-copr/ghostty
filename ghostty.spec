@@ -47,6 +47,7 @@
     -Dfont-backend=fontconfig_freetype \
     -Drenderer=opengl \
     -Dgtk-adwaita=true \
+    -Dgtk-x11=true \
     -Dpie=true \
     -Demit-docs=true \
     -Dversion-string="%{version}" \
