@@ -214,12 +214,13 @@ BuildRequires:  pkgconfig(harfbuzz)
 BuildRequires:  pkgconfig(libpng)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(oniguruma)
+BuildRequires:  pkgconfig(libxml-2.0)
 # app runtime
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  libX11-devel
 # docs
-BuildRequires:  pandoc
+BuildRequires:  pandoc-cli
 # for signature verification
 BuildRequires:  minisign
 
