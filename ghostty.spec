@@ -5,7 +5,7 @@
 # Zig only dependencies are vendored all other dependencies will be resolved from the system
 # in future releases.
 %global utfcpp_version 4.0.5
-%global iterm2_color_commit 0e23daf59234fc892cba949562d7bf69204594bb
+%global iterm2_color_commit db227d159adc265818f2e898da0f70ef8d7b580e
 %global z2d_commit 4638bb02a9dc41cc2fb811f092811f6a951c752a
 %global spirv_cross_commit 476f384eb7d9e48613c45179e502a15ab95b6b49
 %global libvaxis_commit1 6d729a2dc3b934818dffe06d2ba3ce02841ed74b
@@ -19,6 +19,8 @@
 %global zf_commit ed99ca18b02dda052e20ba467e90b623c04690dd
 %global zigimg_commit 3a667bdb3d7f0955a5a51c8468eac83210c1439e
 %global zg_version 0.13.2
+%global zig_gobject_version 0.2.2
+# for improved wayland support
 %global zig_wayland_commit fbfe3b4ac0b472a27b1f1a67405436c58cbee12d
 %global wayland_commit 9cb3d7aa9dc995ffafdbdef7ab86a949d0fb0e7d
 %global wayland_protocols_commit 258d8f88f2c8c25a830c6316f87d23ce1a0f12d9
@@ -67,7 +69,7 @@
 %bcond lib 0
 
 Name:           ghostty
-Version:        1.1.0
+Version:        1.1.2
 Release:        1%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
@@ -93,7 +95,8 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # pkg/cimgui:               MIT
 # pkg/wuffs:                Apache-2.0 AND MIT
 # vendor/glad               (WTFPL OR CC0-1.0) AND Apache-2.0
-License:        MIT AND MPL-2.0 AND LGPL-2.1-only AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND (WTFPL OR CC0-1.0)
+# zig-gobject:              0BSD
+License:        MIT AND MPL-2.0 AND LGPL-2.1-only AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND (WTFPL OR CC0-1.0) AND 0BSD
 
 URL:            https://ghostty.org/
 Source0:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz
@@ -121,9 +124,10 @@ Source27:       https://codeberg.org/ifreund/zig-wayland/archive/%{zig_wayland_c
 Source28:       https://deps.files.ghostty.org/wayland-%{wayland_commit}.tar.gz#/ghostty-wayland-%{wayland_commit}.tar.gz
 Source29:       https://deps.files.ghostty.org/wayland-protocols-%{wayland_protocols_commit}.tar.gz#/ghostty-wayland-protocols-%{wayland_protocols_commit}.tar.gz
 Source30:       https://github.com/KDE/plasma-wayland-protocols/archive/%{plasma_protocols_commit}/plasma-wayland-protocols-%{plasma_protocols_commit}.tar.gz
+Source31:       https://github.com/ianprime0509/zig-gobject/releases/download/v%{zig_gobject_version}/bindings-gnome47.tar.zst
 
 %global source_setup %{lua: \
-    for i = 10, 30 do \
+    for i = 10, 31 do \
         print(" -a " .. i) \
     end \
 }
@@ -203,6 +207,7 @@ BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  libX11-devel
+BuildRequires:  gobject-introspection-devel
 # docs
 BuildRequires:  pandoc-cli
 # for signature verification
@@ -347,6 +352,7 @@ Documentation for %{name}
 %zig_fetch zf-%{zf_commit}
 %zig_fetch zigimg-%{zigimg_commit}
 %zig_fetch zg
+%zig_fetch bindings
 %zig_fetch zig-objc-%{zig_objc_commit}
 %zig_fetch zig-js-%{zig_js_commit}
 %zig_fetch zig-wayland
@@ -452,7 +458,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/bat/syntaxes/ghostty.sublime-syntax
 
 %files nautilus
-%{_datadir}/nautilus-python/extensions/com.mitchellh.ghostty.py
+%{_datadir}/nautilus-python/extensions/ghostty.py
 
 %files terminfo
 %{_datadir}/terminfo/g/ghostty
@@ -466,6 +472,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Fri Feb 14 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-1
+- Update to 1.1.2
+
 * Fri Jan 31 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.0-1
 - update to 1.1.0
 - remove sentry integration
