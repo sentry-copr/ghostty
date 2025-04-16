@@ -70,7 +70,7 @@
 
 Name:           ghostty
 Version:        1.1.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
 # ghostty:                  MIT
@@ -356,7 +356,7 @@ Documentation for %{name}
 %zig_fetch zig-objc-%{zig_objc_commit}
 %zig_fetch zig-js-%{zig_js_commit}
 %zig_fetch zig-wayland
-%zig_fetch wayland-main
+%zig_fetch wayland-%{wayland_commit}
 %zig_fetch wayland-protocols-main
 %zig_fetch plasma-wayland-protocols-%{plasma_protocols_commit}
 
@@ -472,6 +472,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Wed Apr 16 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-2
+- rebuild for f42
+
 * Fri Feb 14 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-1
 - Update to 1.1.2
 
