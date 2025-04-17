@@ -404,7 +404,7 @@ mkdir -p %{buildroot}%{_datadir}
 
 %zig_install %{gtk_options}
 
-%if 0%{?fedora} < 42
+%if 0%{?fedora} >= 42
 rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %endif
 
