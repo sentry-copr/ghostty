@@ -70,7 +70,7 @@
 
 Name:           ghostty
 Version:        1.1.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
 # ghostty:                  MIT
@@ -316,6 +316,9 @@ Summary:        terminfo for %{name}
 BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 Requires:       ncurses-base
+%if 0%{?fedora} >= 42
+Requires:       ncurses-term
+%endif
 %description    terminfo
 terminfo for %{name}
 
@@ -401,6 +404,10 @@ mkdir -p %{buildroot}%{_datadir}
 
 %zig_install %{gtk_options}
 
+%if 0%{?fedora} < 42
+rm %{buildroot}%{_datadir}/terminfo/g/ghostty
+%endif
+
 %if %{with lib}
 %zig_install %{lib_options}
 %endif
@@ -461,7 +468,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/nautilus-python/extensions/ghostty.py
 
 %files terminfo
+%if 0%{?fedora} < 42
 %{_datadir}/terminfo/g/ghostty
+%endif
 %{_datadir}/terminfo/x/xterm-ghostty
 
 %files themes
@@ -472,6 +481,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Thu Apr 17 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-3
+- remove ghostty terminfo, ncurses bundles it now
+
 * Wed Apr 16 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-2
 - rebuild for f42
 
