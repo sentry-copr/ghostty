@@ -70,7 +70,7 @@
 
 Name:           ghostty
 Version:        1.1.2
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
 # ghostty:                  MIT
@@ -435,6 +435,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Mon Jun 09 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-5
+- rebuilt
+
 * Mon May 19 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-4
 - rebuild against updated simdutf
 
