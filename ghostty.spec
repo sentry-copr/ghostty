@@ -5,35 +5,40 @@
 # Zig only dependencies are vendored all other dependencies will be resolved from the system
 # in future releases.
 %global utfcpp_version 4.0.5
-%global iterm2_color_commit 10f216f54a32cee6f1f2e3aa01812650a209c16b
 
-%global z2d_commit 1bf4bc81819385f4b24596445c9a7cf3b3592b08
+%global z2d_version 0.9.0
 %global spirv_cross_commit 476f384eb7d9e48613c45179e502a15ab95b6b49
-%global libvaxis_commit 1f41c121e8fc153d9ce8c6eb64b2bbab68ad7d23
+%global libvaxis_commit 7dbb9fd3122e4ffad262dd7c151d80d863b68558
 %global glslang_version 14.2.0
 %global highway_commit 66486a10623fa0d72fe91260f96c892e41aceb06
-%global libxev_commit 3df9337a9e84450a58a2c4af434ec1a036f7b494
+%global libxev_commit 34fa50878aec6e5fa8f532867001ab3c36fae23e
 %global imgui_commit e391fe2e66eb1c96b1624ae8444dc64c23146ef4
 %global wuffs_version 0.4.0-alpha.9
 %global ziglyph_commit b89d43d1e3fb01b6074bc1f7fc980324b04d26a5
-%global zf_commit 7aacbe6d155d64d15937ca95ca6c014905eb531f
-%global ghostty_gobject_version 0.14.0-2025-03-18-21-1
+%global zf_commit d2c89a7d6b579981da6c9c8912134cf5a22c7194
+%global ghostty_gobject_version 2025-09-20-20-1
 # for improved wayland support
-%global zig_wayland_commit f3c5d503e540ada8cbcb056420de240af0c094f7
+%global zig_wayland_commit 1b5c038ec10da20ed3a15b0b2a6db1c21383e8ea
 %global wayland_commit 9cb3d7aa9dc995ffafdbdef7ab86a949d0fb0e7d
 %global wayland_protocols_commit 258d8f88f2c8c25a830c6316f87d23ce1a0f12d9
 %global plasma_protocols_commit db525e8f9da548cffa2ac77618dd0fbe7f511b86
+%global uucode_commit f81f8ef8518b8ec5a7fca30ec5fdbc76cc6197df
+%global pixels_commit d843c2714d32e15b48b8d7eeb480295af537f877
+
+# embedded fonts
+%global jetbrains_mono_version 2.304
+%global nerdfonts_symbol_only_version 3.4.0
 
 # libvaxis dependencies
-%global zigimg_commit 31268548fe3276c0e95f318a6c0d2ab10565b58d
-%global zg_commit 4a002763419a34d61dcbb1f415821b83b9bf8ddc
+%global zigimg_commit d7b7ab0ba0899643831ef042bd73289510b39906
+%global uucode2_commit 5f05f8f83a75caea201f12cc8ea32a2d82ea9732
 
-%global ghostty_commit 57cd5ef08520800533596f00a60ce84b9bd8950d
+%global ghostty_commit dafb9e89a3470674e0bfd5d9b01edbf1d87f330a
 
 # needed to get rid of a header informing the user the application is compiled in debug mode
 %global _zig_release_mode fast
 
-%global build_options %{shrink: \
+%global zig_build_options %{shrink: \
     -fno-sys=glslang \
     -fsys=simdutf \
     -Dflatpak=false \
@@ -42,7 +47,7 @@
     -Dgtk-wayland=true \
     -Dgtk-x11=true \
     -Dpie=true \
-    -Dversion-string="%{version}" \
+    -Dversion-string="%{version_string}" \
     -Dstrip=false \
     -Dsentry=false \
     -Demit-docs=true \
@@ -51,12 +56,10 @@
 }
 
 %global gtk_options %{shrink: \
-    %{build_options} \
     -Dapp-runtime=gtk \
 }
 
 %global lib_options %{shrink: \
-    %{build_options} \
     -Dapp-runtime=none \
 }
 
@@ -64,13 +67,18 @@
 %global public_key RWQlAjJC23149WL2sEpT/l0QKy7hMIFhYdQOFy0Z7z7PbneUgvlsnYcV
 
 # libghostty is considered unstable so don't ship it yet
-# BUG: zig fails to assign a build-id to shared objects
-# https://github.com/ziglang/zig/pull/22357
+# this is not libghostty-vt which is always enabled
 %bcond lib 0
 
+# We ship a .pc file but don't want to have a dep on pkg-config. We
+# strip the automatically generated dep here and instead co-own the
+# directory.    
+%global __requires_exclude pkg-config
+
 Name:           ghostty
-Version:        1.1.2
-Release:        5%{?dist}
+Version:        1.2.3.pre
+%global         version_string 1.2.3-pre
+Release:        0%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
 # ghostty:                  MIT
@@ -80,8 +88,9 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # zf:                       MIT
 # zigimg:                   MIT
 # ziglyph:                  MIT
-# zg:                       MIT
 # zig-wayland:              MIT
+# zig-gobject:              0BSD
+# uucode:                   MIT
 # wayland:                  MIT
 # wayland-protocols:        MIT
 # plasma-wayland-protocols  LGPL-2.1-only
@@ -93,41 +102,47 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # pkg/cimgui:               MIT
 # pkg/wuffs:                Apache-2.0 AND MIT
 # vendor/glad               (WTFPL OR CC0-1.0) AND Apache-2.0
-# zig-gobject:              0BSD
-License:        MIT AND MPL-2.0 AND LGPL-2.1-only AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND (WTFPL OR CC0-1.0) AND 0BSD
+# pixels:                   CC0-1.0
+License:        MIT AND MPL-2.0 AND LGPL-2.1-only AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND (WTFPL OR CC0-1.0) AND 0BSD AND CC0-1.0
 
 URL:            https://ghostty.org/
 Source0:        https://github.com/ghostty-org/ghostty/archive/%{ghostty_commit}/ghostty-%{ghostty_commit}.tar.gz
-#Source1:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz.minisig
+#Source1:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz.minisig
 
+# try to avoid downloading dependencies from deps.files.ghostty.org
 Source10:       https://github.com/nemtrif/utfcpp/archive/refs/tags/v%{utfcpp_version}/utfcpp-%{utfcpp_version}.tar.gz
-Source11:       https://github.com/mbadolato/iTerm2-Color-Schemes/archive/%{iterm2_color_commit}/iTerm2-Color-Schemes-%{iterm2_color_commit}.tar.gz
-Source12:       https://github.com/vancluever/z2d/archive/%{z2d_commit}/z2d-%{z2d_commit}.tar.gz
-Source13:       https://github.com/KhronosGroup/SPIRV-Cross/archive/%{spirv_cross_commit}/SPIRV-Cross-%{spirv_cross_commit}.tar.gz
-Source14:       https://github.com/rockorager/libvaxis/archive/%{libvaxis_commit}/libvaxis-%{libvaxis_commit}.tar.gz
-Source15:       https://github.com/KhronosGroup/glslang/archive/refs/tags/%{glslang_version}/glslang-%{glslang_version}.tar.gz
-Source16:       https://github.com/google/highway/archive/%{highway_commit}/highway-%{highway_commit}.tar.gz
-Source17:       https://github.com/mitchellh/libxev/archive/%{libxev_commit}/libxev-%{libxev_commit}.tar.gz
-Source18:       https://github.com/ocornut/imgui/archive/%{imgui_commit}/imgui-%{imgui_commit}.tar.gz
-Source19:       https://github.com/google/wuffs/archive/refs/tags/v%{wuffs_version}/wuffs-%{wuffs_version}.tar.gz
-Source20:       https://deps.files.ghostty.org/ziglyph-%{ziglyph_commit}.tar.gz
-Source21:       https://github.com/natecraddock/zf/archive/%{zf_commit}/zf-%{zf_commit}.tar.gz
-Source22:       https://github.com/zigimg/zigimg/archive/%{zigimg_commit}/zigimg-%{zigimg_commit}.tar.gz
-Source23:       https://codeberg.org/atman/zg/archive/%{zg_commit}.tar.gz#/zg-%{zg_commit}.tar.gz
-Source24:       https://codeberg.org/ifreund/zig-wayland/archive/%{zig_wayland_commit}.tar.gz#/zig-wayland-%{zig_wayland_commit}.tar.gz
-Source25:       https://deps.files.ghostty.org/wayland-%{wayland_commit}.tar.gz#/ghostty-wayland-%{wayland_commit}.tar.gz
-Source26:       https://deps.files.ghostty.org/wayland-protocols-%{wayland_protocols_commit}.tar.gz#/ghostty-wayland-protocols-%{wayland_protocols_commit}.tar.gz
-Source27:       https://github.com/KDE/plasma-wayland-protocols/archive/%{plasma_protocols_commit}/plasma-wayland-protocols-%{plasma_protocols_commit}.tar.gz
-Source28:       https://github.com/jcollie/ghostty-gobject/releases/download/%{ghostty_gobject_version}/ghostty-gobject-%{ghostty_gobject_version}.tar.zst
+Source11:       https://github.com/vancluever/z2d/archive/refs/tags/v%{z2d_version}/z2d-%{z2d_version}.tar.gz
+Source12:       https://github.com/KhronosGroup/SPIRV-Cross/archive/%{spirv_cross_commit}/SPIRV-Cross-%{spirv_cross_commit}.tar.gz
+Source13:       https://github.com/rockorager/libvaxis/archive/%{libvaxis_commit}/libvaxis-%{libvaxis_commit}.tar.gz
+Source14:       https://github.com/KhronosGroup/glslang/archive/refs/tags/%{glslang_version}/glslang-%{glslang_version}.tar.gz
+Source15:       https://github.com/google/highway/archive/%{highway_commit}/highway-%{highway_commit}.tar.gz
+Source16:       https://github.com/mitchellh/libxev/archive/%{libxev_commit}/libxev-%{libxev_commit}.tar.gz
+Source17:       https://github.com/ocornut/imgui/archive/%{imgui_commit}/imgui-%{imgui_commit}.tar.gz
+Source18:       https://github.com/google/wuffs/archive/refs/tags/v%{wuffs_version}/wuffs-%{wuffs_version}.tar.gz
+Source19:       https://deps.files.ghostty.org/ziglyph-%{ziglyph_commit}.tar.gz
+Source20:       https://github.com/natecraddock/zf/archive/%{zf_commit}/zf-%{zf_commit}.tar.gz
+Source21:       https://github.com/ivanstepanovftw/zigimg/archive/%{zigimg_commit}/zigimg-%{zigimg_commit}.tar.gz
+Source22:       https://codeberg.org/ifreund/zig-wayland/archive/%{zig_wayland_commit}.tar.gz#/zig-wayland-%{zig_wayland_commit}.tar.gz
+Source23:       https://deps.files.ghostty.org/wayland-%{wayland_commit}.tar.gz#/ghostty-wayland-%{wayland_commit}.tar.gz
+Source24:       https://deps.files.ghostty.org/wayland-protocols-%{wayland_protocols_commit}.tar.gz#/ghostty-wayland-protocols-%{wayland_protocols_commit}.tar.gz
+Source25:       https://github.com/KDE/plasma-wayland-protocols/archive/%{plasma_protocols_commit}/plasma-wayland-protocols-%{plasma_protocols_commit}.tar.gz
+Source26:       https://github.com/ghostty-org/zig-gobject/releases/download/%{ghostty_gobject_version}/ghostty-gobject-%{ghostty_gobject_version}.tar.zst
+Source27:       https://github.com/jacobsandlund/uucode/archive/%{uucode_commit}/uucode-%{uucode_commit}.tar.gz
+Source28:       https://github.com/jacobsandlund/uucode/archive/%{uucode2_commit}/uucode-%{uucode2_commit}.tar.gz
+Source29:       https://github.com/make-github-pseudonymous-again/pixels/archive/%{pixels_commit}/uucode-%{pixels_commit}.tar.gz
+
+# embedded fonts
+Source30:       https://github.com/JetBrains/JetBrainsMono/releases/download/v%{jetbrains_mono_version}/JetBrainsMono-%{jetbrains_mono_version}.zip
+Source31:       https://github.com/ryanoasis/nerd-fonts/releases/download/v%{nerdfonts_symbol_only_version}/NerdFontsSymbolsOnly.tar.xz#/NerdFontsSymbolsOnly-%{nerdfonts_symbol_only_version}.tar.xz
 
 %global fetch_all %{lua: \
-    for i = 10, 28 do \
+    for i = 10, 31 do \
         print("%zig_fetch %{SOURCE" .. i .. "}\\n") \
     end \
 }
 
 Provides:       bundled(utfcpp) = %{utfcpp_version}
-Provides:       bundled(z2d) = %{z2d_commit}
+Provides:       bundled(z2d) = %{z2d_version}
 Provides:       bundled(SPIRV-Cross) = %{spirv_cross_commit}
 Provides:       bundled(libvaxis) = %{libvaxis_commit}
 Provides:       bundled(glslang) = %{glslang_version}
@@ -138,12 +153,13 @@ Provides:       bundled(wuffs) = %{wuffs_version}
 Provides:       bundled(ziglyph) = %{ziglyph_commit}
 Provides:       bundled(zf) = %{zf_commit}
 Provides:       bundled(zigimg) = %{zigimg_commit}
-Provides:       bundled(zg) = %{zg_commit}
 Provides:       bundled(zig-wayland) = %{zig_wayland_commit}
 Provides:       bundled(wayland) = %{wayland_commit}
 Provides:       bundled(wayland-protocols) = %{wayland_protocols_commit}
 Provides:       bundled(plasma-wayland-protocols) = %{plasma_protocols_commit}
 Provides:       bundled(simdutf) = 5.2.8
+Provides:       bundled(uucode) = %{uucode_commit}
+Provides:       bundled(uucode) = %{uucode2_commit}
 # only the generated output is vendored
 Provides:       bundled(glad2) = 2.0.0
 
@@ -160,9 +176,11 @@ Provides:       bundled(glad2) = 2.0.0
 # NotoEmoji                 OFL-1.1
 # CozetteVector             MIT
 # NerdFont                  MIT AND OFL-1.1
+# These are embedded into the program
+Provides:       bundled(font(JetBrainsMono)) = %{jetbrains_mono_version}
+Provides:       bundled(font(NerdFontsSymbolsOnly)) = %{nerdfonts_symbol_only_version}
+# These are used for testing only
 Provides:       bundled(font(JetBrainsMonoNerdFont)) = 2.3.0
-# the rest are used for test cases and NOT included in the final executable
-# see comment in 'src/font/embedded.zig'
 Provides:       bundled(font(NotoEmoji)) = 2.034
 Provides:       bundled(font(KawkabMono)) = 0.501
 Provides:       bundled(font(Lilex)) = 2.200
@@ -178,7 +196,7 @@ ExclusiveArch:  %{zig_arches}
 
 BuildRequires:  gcc
 BuildRequires:  desktop-file-utils
-BuildRequires:  (zig >= 0.14 with zig < 0.15)
+BuildRequires:  (zig >= 0.15 with zig < 0.16)
 BuildRequires:  zig-rpm-macros
 BuildRequires:  pkg-config
 # glslang in the fedora repos is too new
@@ -231,12 +249,25 @@ static ghostty terminal libary
 
 %package -n libghostty-devel
 Summary:        development files for libghostty
-Requires:       libghostty
+Requires:       libghostty%{?_isa} = %{version}-%{release}
 BuildArch:      noarch
 %description -n libghostty-devel
 development files for libghostty
 
 %endif
+
+%package -n libghostty-vt
+Summary:        ghostty terminal library
+
+%description -n libghostty-vt
+ghostty virtual terminal library
+
+%package -n libghostty-vt-devel
+Summary:        development files for libghostty-vt
+Requires:       libghostty-vt%{?_isa} = %{version}-%{release}
+%description -n libghostty-vt-devel
+development files for libghostty-vt
+
 
 %package bash-completion
 Summary:        Bash completion for %{name}
@@ -327,16 +358,23 @@ BuildArch:      noarch
 Documentation for %{name}
 
 %prep
-#/usr/bin/minisign -V -m %{SOURCE0} -x %{SOURCE1} -P %{public_key}
+#/usr/bin/minisign -V -m %%{SOURCE0} -x %%{SOURCE1} -P %%{public_key}
 
 %setup -q -n ghostty-%{ghostty_commit}
 %fetch_all
 
-# stubbing some packages that aren't needed
-#   libxml2
-mkdir %{_zig_cache_dir}/p/N-V-__8AAG3RoQEyRC2Vw7Qoro5SYBf62IHn3HjqtNVY6aWK
-#   pixels
-mkdir %{_zig_cache_dir}/p/N-V-__8AADYiAAB_80AWnH1AxXC0tql9thT-R-DYO1gBqTLc
+# iTerm2-Color-Schemes cannot be redistributed due to licensing problems
+mkdir %{_zig_cache_dir}/p/N-V-__8AALIsAwAgV4B4dOJYBqTmOftgMMm4D4BxFPzns5Bl
+
+# fix jetbrains having the incorrect hash
+mv \
+    %{_zig_cache_dir}/p/N-V-__8AADWVlwASf7XCdCqpjVW5Jv_7oogANJ_H4_dIoEp6 \
+    %{_zig_cache_dir}/p/N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x
+
+# fix nerdfonts having the incorrect hash
+mv \
+    %{_zig_cache_dir}/p/N-V-__8AAI9HTABr_zPUAKuMp_GR5p_z-kjPIX_e3EtLjOqI \
+    %{_zig_cache_dir}/p/N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s
 
 %build
 # Building GTK frontend
@@ -352,8 +390,11 @@ mkdir %{_zig_cache_dir}/p/N-V-__8AADYiAAB_80AWnH1AxXC0tql9thT-R-DYO1gBqTLc
 
 %install
 mkdir -p %{buildroot}%{_datadir}
+# iTerm2-Color-Schemes issues
+mkdir -p %{buildroot}%{_datadir}/ghostty/themes/
 
 %zig_install %{gtk_options}
+
 
 %if 0%{?fedora} >= 42
 rm %{buildroot}%{_datadir}/terminfo/g/ghostty
@@ -366,9 +407,17 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %find_lang com.mitchellh.ghostty
 
 %check
-%zig_test
+# Broken on 0.15.2
+#%%zig_test
 
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty.desktop
+
+    
+%post
+%systemd_user_post app-com.mitchellh.ghostty.service
+    
+%preun    
+%systemd_user_preun app-com.mitchellh.ghostty.service
 
 %files -f com.mitchellh.ghostty.lang
 %license LICENSE
@@ -379,6 +428,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_metainfodir}/com.mitchellh.ghostty.metainfo.xml
 %{_mandir}/man1/ghostty.1.*
 %{_mandir}/man5/ghostty.5.*
+%{_userunitdir}/app-com.mitchellh.ghostty.service
+%{_datadir}/dbus-1/services/com.mitchellh.ghostty.service
 
 %if %{with lib}
 %files -n libghostty
@@ -390,6 +441,17 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %files -n libghostty-devel
 %{_includedir}/ghostty.h
 %endif
+
+%files -n libghostty-vt
+%{_libdir}/libghostty-vt.so.0
+%{_libdir}/libghostty-vt.so.0.1.0
+
+%files -n libghostty-vt-devel
+%{_libdir}/libghostty-vt.so
+%dir %{_datadir}/pkgconfig
+%{_datadir}/pkgconfig/libghostty-vt.pc
+%{_includedir}/ghostty/vt.h
+%{_includedir}/ghostty/vt/
 
 %files bash-completion
 %{bash_completions_dir}/ghostty.bash
