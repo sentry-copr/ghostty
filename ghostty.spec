@@ -15,7 +15,7 @@
 %global imgui_commit e391fe2e66eb1c96b1624ae8444dc64c23146ef4
 %global wuffs_version 0.4.0-alpha.9
 %global ziglyph_commit b89d43d1e3fb01b6074bc1f7fc980324b04d26a5
-%global zf_commit d2c89a7d6b579981da6c9c8912134cf5a22c7194
+%global zf_commit 3c52637b7e937c5ae61fd679717da3e276765b23
 %global ghostty_gobject_version 2025-09-20-20-1
 # for improved wayland support
 %global zig_wayland_commit 1b5c038ec10da20ed3a15b0b2a6db1c21383e8ea
@@ -33,7 +33,7 @@
 %global zigimg_commit d7b7ab0ba0899643831ef042bd73289510b39906
 %global uucode2_commit 5f05f8f83a75caea201f12cc8ea32a2d82ea9732
 
-%global ghostty_commit dafb9e89a3470674e0bfd5d9b01edbf1d87f330a
+%global ghostty_commit 3f75c66e8395d7389f05d360d89af567dcd22cba
 
 # needed to get rid of a header informing the user the application is compiled in debug mode
 %global _zig_release_mode fast
@@ -53,6 +53,7 @@
     -Demit-docs=true \
     -Demit-terminfo=false \
     -Demit-termcap=false \
+    -Demit-themes=false \
 }
 
 %global gtk_options %{shrink: \
@@ -78,7 +79,7 @@
 Name:           ghostty
 Version:        1.2.3.pre
 %global         version_string 1.2.3-pre
-Release:        0%{?dist}
+Release:        1%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
 # ghostty:                  MIT
@@ -94,7 +95,6 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 # wayland:                  MIT
 # wayland-protocols:        MIT
 # plasma-wayland-protocols  LGPL-2.1-only
-# iTerm2-Color-Schemes:     MIT
 # pkg/utfcpp:               BSL-1.0
 # pkg/spirv-cross:          Apache-2.0
 # pkg/glslang:              BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0
@@ -198,6 +198,7 @@ BuildRequires:  gcc
 BuildRequires:  desktop-file-utils
 BuildRequires:  (zig >= 0.15 with zig < 0.16)
 BuildRequires:  zig-rpm-macros
+BuildRequires:  systemd-rpm-macros 
 BuildRequires:  pkg-config
 # glslang in the fedora repos is too new
 #BuildRequires:  pkgconfig(glslang)
@@ -363,9 +364,6 @@ Documentation for %{name}
 %setup -q -n ghostty-%{ghostty_commit}
 %fetch_all
 
-# iTerm2-Color-Schemes cannot be redistributed due to licensing problems
-mkdir %{_zig_cache_dir}/p/N-V-__8AALIsAwAgV4B4dOJYBqTmOftgMMm4D4BxFPzns5Bl
-
 # fix jetbrains having the incorrect hash
 mv \
     %{_zig_cache_dir}/p/N-V-__8AADWVlwASf7XCdCqpjVW5Jv_7oogANJ_H4_dIoEp6 \
@@ -390,7 +388,10 @@ mv \
 
 %install
 mkdir -p %{buildroot}%{_datadir}
-# iTerm2-Color-Schemes issues
+# Ghostty optionally distributes themes from the iTerm2-Color-Schemes
+# repo which contains lots of themes with no specified License
+# and a few that were taken from proprietary applications
+# until that is figured out the themes package will be stubbed
 mkdir -p %{buildroot}%{_datadir}/ghostty/themes/
 
 %zig_install %{gtk_options}
