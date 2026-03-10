@@ -6,23 +6,24 @@
 # in future releases.
 %global utfcpp_version 4.0.5
 
-%global z2d_version 0.9.0
+%global z2d_version 0.10.0
 %global spirv_cross_commit 476f384eb7d9e48613c45179e502a15ab95b6b49
 %global libvaxis_commit 7dbb9fd3122e4ffad262dd7c151d80d863b68558
 %global glslang_version 14.2.0
 %global highway_commit 66486a10623fa0d72fe91260f96c892e41aceb06
 %global libxev_commit 34fa50878aec6e5fa8f532867001ab3c36fae23e
-%global imgui_commit e391fe2e66eb1c96b1624ae8444dc64c23146ef4
+%global imgui_commit 3912b3d9a9c1b3f17431aebafd86d2f40ee6e59c
+%global dear_bindings_version DearBindings_v0.17_ImGui_v1.92.5-docking
 %global wuffs_version 0.4.0-alpha.9
 %global ziglyph_commit b89d43d1e3fb01b6074bc1f7fc980324b04d26a5
 %global zf_commit 3c52637b7e937c5ae61fd679717da3e276765b23
-%global ghostty_gobject_version 2025-09-20-20-1
+%global ghostty_gobject_version 0.7.0-2025-11-08-23-1 
 # for improved wayland support
 %global zig_wayland_commit 1b5c038ec10da20ed3a15b0b2a6db1c21383e8ea
 %global wayland_commit 9cb3d7aa9dc995ffafdbdef7ab86a949d0fb0e7d
 %global wayland_protocols_commit 258d8f88f2c8c25a830c6316f87d23ce1a0f12d9
 %global plasma_protocols_commit db525e8f9da548cffa2ac77618dd0fbe7f511b86
-%global uucode_commit f81f8ef8518b8ec5a7fca30ec5fdbc76cc6197df
+%global uucode_commit 54d650cf37948552f0c3d8168903e5e8a16901b8
 %global pixels_commit d843c2714d32e15b48b8d7eeb480295af537f877
 
 # embedded fonts
@@ -32,8 +33,6 @@
 # libvaxis dependencies
 %global zigimg_commit d7b7ab0ba0899643831ef042bd73289510b39906
 %global uucode2_commit 5f05f8f83a75caea201f12cc8ea32a2d82ea9732
-
-%global ghostty_commit 3f75c66e8395d7389f05d360d89af567dcd22cba
 
 # needed to get rid of a header informing the user the application is compiled in debug mode
 %global _zig_release_mode fast
@@ -77,8 +76,8 @@
 %global __requires_exclude pkg-config
 
 Name:           ghostty
-Version:        1.2.3.pre
-%global         version_string 1.2.3-pre
+Version:        1.3.0
+%global         version_string %{version}
 Release:        1%{?dist}
 Summary:        Fast, native, feature-rich terminal emulator pushing modern features
 
@@ -106,8 +105,8 @@ Summary:        Fast, native, feature-rich terminal emulator pushing modern feat
 License:        MIT AND MPL-2.0 AND LGPL-2.1-only AND BSL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND (WTFPL OR CC0-1.0) AND 0BSD AND CC0-1.0
 
 URL:            https://ghostty.org/
-Source0:        https://github.com/ghostty-org/ghostty/archive/%{ghostty_commit}/ghostty-%{ghostty_commit}.tar.gz
-#Source1:        https://release.files.ghostty.org/%%{version}/ghostty-%%{version}.tar.gz.minisig
+Source0:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz
+Source1:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz.minisig
 
 # try to avoid downloading dependencies from deps.files.ghostty.org
 Source10:       https://github.com/nemtrif/utfcpp/archive/refs/tags/v%{utfcpp_version}/utfcpp-%{utfcpp_version}.tar.gz
@@ -118,25 +117,26 @@ Source14:       https://github.com/KhronosGroup/glslang/archive/refs/tags/%{glsl
 Source15:       https://github.com/google/highway/archive/%{highway_commit}/highway-%{highway_commit}.tar.gz
 Source16:       https://github.com/mitchellh/libxev/archive/%{libxev_commit}/libxev-%{libxev_commit}.tar.gz
 Source17:       https://github.com/ocornut/imgui/archive/%{imgui_commit}/imgui-%{imgui_commit}.tar.gz
-Source18:       https://github.com/google/wuffs/archive/refs/tags/v%{wuffs_version}/wuffs-%{wuffs_version}.tar.gz
-Source19:       https://deps.files.ghostty.org/ziglyph-%{ziglyph_commit}.tar.gz
-Source20:       https://github.com/natecraddock/zf/archive/%{zf_commit}/zf-%{zf_commit}.tar.gz
-Source21:       https://github.com/ivanstepanovftw/zigimg/archive/%{zigimg_commit}/zigimg-%{zigimg_commit}.tar.gz
-Source22:       https://codeberg.org/ifreund/zig-wayland/archive/%{zig_wayland_commit}.tar.gz#/zig-wayland-%{zig_wayland_commit}.tar.gz
-Source23:       https://deps.files.ghostty.org/wayland-%{wayland_commit}.tar.gz#/ghostty-wayland-%{wayland_commit}.tar.gz
-Source24:       https://deps.files.ghostty.org/wayland-protocols-%{wayland_protocols_commit}.tar.gz#/ghostty-wayland-protocols-%{wayland_protocols_commit}.tar.gz
-Source25:       https://github.com/KDE/plasma-wayland-protocols/archive/%{plasma_protocols_commit}/plasma-wayland-protocols-%{plasma_protocols_commit}.tar.gz
-Source26:       https://github.com/ghostty-org/zig-gobject/releases/download/%{ghostty_gobject_version}/ghostty-gobject-%{ghostty_gobject_version}.tar.zst
-Source27:       https://github.com/jacobsandlund/uucode/archive/%{uucode_commit}/uucode-%{uucode_commit}.tar.gz
-Source28:       https://github.com/jacobsandlund/uucode/archive/%{uucode2_commit}/uucode-%{uucode2_commit}.tar.gz
-Source29:       https://github.com/make-github-pseudonymous-again/pixels/archive/%{pixels_commit}/uucode-%{pixels_commit}.tar.gz
+Source18:       https://github.com/dearimgui/dear_bindings/releases/download/%{dear_bindings_version}/%{dear_bindings_version}.zip
+Source19:       https://github.com/google/wuffs/archive/refs/tags/v%{wuffs_version}/wuffs-%{wuffs_version}.tar.gz
+Source20:       https://deps.files.ghostty.org/ziglyph-%{ziglyph_commit}.tar.gz
+Source21:       https://github.com/natecraddock/zf/archive/%{zf_commit}/zf-%{zf_commit}.tar.gz
+Source22:       https://github.com/ivanstepanovftw/zigimg/archive/%{zigimg_commit}/zigimg-%{zigimg_commit}.tar.gz
+Source23:       https://codeberg.org/ifreund/zig-wayland/archive/%{zig_wayland_commit}.tar.gz#/zig-wayland-%{zig_wayland_commit}.tar.gz
+Source24:       https://deps.files.ghostty.org/wayland-%{wayland_commit}.tar.gz#/ghostty-wayland-%{wayland_commit}.tar.gz
+Source25:       https://deps.files.ghostty.org/wayland-protocols-%{wayland_protocols_commit}.tar.gz#/ghostty-wayland-protocols-%{wayland_protocols_commit}.tar.gz
+Source26:       https://github.com/KDE/plasma-wayland-protocols/archive/%{plasma_protocols_commit}/plasma-wayland-protocols-%{plasma_protocols_commit}.tar.gz
+Source27:       https://github.com/ghostty-org/zig-gobject/releases/download/%{ghostty_gobject_version}/ghostty-gobject-%{ghostty_gobject_version}.tar.zst
+Source28:       https://github.com/jacobsandlund/uucode/archive/%{uucode_commit}/uucode-%{uucode_commit}.tar.gz
+Source29:       https://github.com/jacobsandlund/uucode/archive/%{uucode2_commit}/uucode-%{uucode2_commit}.tar.gz
+Source30:       https://github.com/make-github-pseudonymous-again/pixels/archive/%{pixels_commit}/uucode-%{pixels_commit}.tar.gz
 
 # embedded fonts
-Source30:       https://github.com/JetBrains/JetBrainsMono/releases/download/v%{jetbrains_mono_version}/JetBrainsMono-%{jetbrains_mono_version}.zip
-Source31:       https://github.com/ryanoasis/nerd-fonts/releases/download/v%{nerdfonts_symbol_only_version}/NerdFontsSymbolsOnly.tar.xz#/NerdFontsSymbolsOnly-%{nerdfonts_symbol_only_version}.tar.xz
+Source31:       https://github.com/JetBrains/JetBrainsMono/releases/download/v%{jetbrains_mono_version}/JetBrainsMono-%{jetbrains_mono_version}.zip
+Source32:       https://github.com/ryanoasis/nerd-fonts/releases/download/v%{nerdfonts_symbol_only_version}/NerdFontsSymbolsOnly.tar.xz#/NerdFontsSymbolsOnly-%{nerdfonts_symbol_only_version}.tar.xz
 
 %global fetch_all %{lua: \
-    for i = 10, 31 do \
+    for i = 10, 32 do \
         print("%zig_fetch %{SOURCE" .. i .. "}\\n") \
     end \
 }
@@ -361,18 +361,23 @@ Documentation for %{name}
 %prep
 #/usr/bin/minisign -V -m %%{SOURCE0} -x %%{SOURCE1} -P %%{public_key}
 
-%setup -q -n ghostty-%{ghostty_commit}
+%setup -q
 %fetch_all
 
-# fix jetbrains having the incorrect hash
+# fix jetbrains having incorrect hash
 mv \
     %{_zig_cache_dir}/p/N-V-__8AADWVlwASf7XCdCqpjVW5Jv_7oogANJ_H4_dIoEp6 \
     %{_zig_cache_dir}/p/N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x
 
-# fix nerdfonts having the incorrect hash
+# fix nerdfonts having incorrect hash
 mv \
     %{_zig_cache_dir}/p/N-V-__8AAI9HTABr_zPUAKuMp_GR5p_z-kjPIX_e3EtLjOqI \
     %{_zig_cache_dir}/p/N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s
+
+# fix dear_bindings having incorrect hash
+mv \
+    %{_zig_cache_dir}/p/N-V-__8AAC_u1wANr1W-wiiHVIvTrI5SLzW-kvQcBhVIEQ1z \
+    %{_zig_cache_dir}/p/N-V-__8AANT61wB--nJ95Gj_ctmzAtcjloZ__hRqNw5lC1Kr
 
 %build
 # Building GTK frontend
@@ -498,6 +503,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty
 %{_datadir}/ghostty/doc/
 
 %changelog
+* Tue Mar 10 2026 Jan200101 <sentrycraft123@gmail.com> - 1.3.0-1
+- update to 1.3.0
+
 * Mon Jun 09 2025 Jan200101 <sentrycraft123@gmail.com> - 1.1.2-5
 - rebuilt
 
